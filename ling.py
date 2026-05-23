@@ -1,6 +1,7 @@
 import pygame
 import sys
 import random
+import itertools
 
 # Initialize Pygame
 pygame.init()
@@ -18,11 +19,13 @@ pygame.display.set_caption('computer may cry')
 # Clock for controlling frame rate
 fpsClock = pygame.time.Clock()
 
-n_image = pygame.image.load('sprites/Nero.jpg')
+n_image = pygame.image.load('sprites/Nero.png')
 n_image = pygame.transform.smoothscale(n_image, (70, 80))
 
-gravity = 5
-vel_y =0
+game_state = "menu" 
+gravity = 4
+speed = 10
+vel_y = 0
 jumping = False
 # on_ground = True
 
@@ -32,102 +35,156 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         self.image = n_image #sprite
         self.rect = self.image.get_rect() #hitbox
-        self.speed = 10
     
     def update(self): #movement and collision detection
-        global jumping, vel_y, on_ground
+        global jumping, vel_y, speed
         keys = pygame.key.get_pressed()
-        if 0 <= self.rect.x <= WINDOW_WIDTH-self.image.get_width() and 0 <= self.rect.y <= 600:
-            if keys[pygame.K_LEFT]:
-                self.rect.x -= self.speed
-                if self.rect.x < 0: self.rect.x = 0
-                if keys[pygame.K_x]:
-                    self.rect.x -= self.speed*2
-                    if self.rect.x < 0: self.rect.x = 0
-            if keys[pygame.K_RIGHT]:
-                self.rect.x += self.speed
-                if self.rect.x > WINDOW_WIDTH-self.image.get_width(): self.rect.x -= self.speed
-                if keys[pygame.K_x]:
-                    self.rect.x += self.speed*2
-                    if self.rect.x > WINDOW_WIDTH-self.image.get_width(): self.rect.x -= self.speed*2
-            if keys[pygame.K_UP] and not jumping:
-                vel_y = -40  # Negative value to move up 
-                jumping = True
-                # on_ground = False
+        if self.rect.x<300 or self.rect.x>700:
+            speed =20
+        else: speed=10
+
+        if keys[pygame.K_LEFT]and self.rect.x>300:
+            self.rect.x -= 10
+            if keys[pygame.K_x]:
+                self.rect.x -= 20
+        if keys[pygame.K_RIGHT] and self.rect.x<700:
+            self.rect.x += 10
+            if keys[pygame.K_x]:
+                self.rect.x += 20
+
+        if keys[pygame.K_UP] and not jumping:
+            vel_y = -40  # Negative value to move up 
+            jumping = True
+            # on_ground = False
         pass
 
 class thing(pygame.sprite.Sprite):
     def __init__(self, name):
         super().__init__()
         self.name = name
-        self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.jpg')), (50,50))
+        self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (50,50))
         self.rect = self.image.get_rect()
     
-    def update(self):
-        pass
+    # def update(self):
+    #     pass
 
-class platform(pygame.sprite.Sprite):
-    def __init__(self):
-        super().__init__()
-        self.image = pygame.transform.smoothscale((pygame.image.load('sprites/platform.png')), (300,30))
+class platform(thing):
+    def __init__(self, name, width, height):
+        super().__init__('platform')
+        self.name = name
+        self.width = width
+        self.height = height
+        self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (self.width, self.height))
         self.rect = self.image.get_rect()
     
-    def update(self):
-        keys = pygame.key.get_pressed()
-        # if 0 <= self.rect.x <= WINDOW_WIDTH-self.image.get_width() and 0 <= self.rect.y <= 600:
-        if keys[pygame.K_LEFT]:
-            self.rect.x += 10
-            if keys[pygame.K_x]:
-                self.rect.x += 20
-        if keys[pygame.K_RIGHT]:
-            self.rect.x -= 10
-            if keys[pygame.K_x]:
-                self.rect.x -= 20
+    # def update(self):
+    #     if self.name == "spikes":
+    #         self.rect =
 
-class ground(platform):
+class ground(thing):
     def __init__(self):
-        super().__init__()
+        super().__init__('ground')
         self.image = pygame.transform.smoothscale((pygame.image.load('sprites/ground.png')), (1000,50))
         self.rect = self.image.get_rect()
     
-    def update(self):
-        pass
+    # def update(self):
+    #     pass
+
+# def reset():
+#     global jumping, vel_y
+#     nero.rect.center = (200, 600)
+#     orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
+#     thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
+#     plat1.rect.center = (600, 540)
+#     plat2.rect.center = (200, 400)
+#     plat3.rect.center = (1600, 400)
+#     jumping = False
+#     vel_y = 0
+    # on_ground = True
 
 # Create sprite group
 all_objects = pygame.sprite.Group()
 all_characters = pygame.sprite.Group()
 all_ground = pygame.sprite.Group()
 all_platforms = pygame.sprite.Group()
+all_buttons = pygame.sprite.Group()
+all_spikes = pygame.sprite.Group()
 
 # create sprites
 nero = Player()
 orb = thing('gun')
 thefloor = ground()
-plat1 = platform()
-plat2 = platform()
+plat1 = platform("platform",300, 30)
+plat2 = platform("platform",400, 30)
+plat3 = platform("platform", 300, 30)
+spike1 = platform("spikes", 300, 60)
 
 #object positions
-nero.rect.center = (200, 600)
+nero.rect.center = (300, 600)
 orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
 thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
 plat1.rect.center = (600, 540)
 plat2.rect.center = (200, 400)
+plat3.rect.center = (1600, 400)
+spike1.rect.center = (1000, 600)
     
 all_characters.add(nero)
 all_objects.add(orb)
 all_ground.add(thefloor)
 all_platforms.add(plat1)
 all_platforms.add(plat2)
+all_platforms.add(plat3)
+all_spikes.add(spike1)
+
+def draw_game():
+    all_objects.draw(WINDOW)
+    all_ground.draw(WINDOW)
+    all_platforms.draw(WINDOW)
+    all_characters.draw(WINDOW)
+    all_spikes.draw(WINDOW)
+
+def draw_menu():
+    all_buttons.draw(WINDOW)
+
+def restart():
+    global game_state
+    nero.rect.center = (300, 600)
+    orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
+    thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
+    plat1.rect.center = (600, 540)
+    plat2.rect.center = (200, 400)
+    plat3.rect.center = (1600, 400)
+    spike1.rect.center = (1000, 600)
+    game_state = "game"
+
+class button(pygame.sprite.Sprite):
+    def __init__(self, name):
+        super().__init__()
+        self.name = name
+        self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (100,30))
+        self.rect=self.image.get_rect()
+
+    def update(self, event=None):
+        global game_state
+        if event and event.type == pygame.MOUSEBUTTONDOWN:
+            if self.rect.collidepoint(event.pos):
+                game_state = "game"
+
+play_button = button("play")  # Create ONCE
+play_button.rect.center = (500, 375)
+all_buttons.add(play_button)
 
 # Main game loop
 def main_game_loop():
-    global jumping, vel_y, on_ground
+    global jumping, vel_y, on_ground, game_state
     looping = True
     while looping:
         # Handle events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 looping = False
+            for button in all_buttons:
+                button.update(event)
         
         # Game logic and processing goes here
         # This is where you would update character positions, check collisions, etc.
@@ -150,9 +207,11 @@ def main_game_loop():
                 jumping = False
                 on_ground = True
                 vel_y = 0
-                
             
         pygame.sprite.spritecollide(nero, all_objects, True, pygame.sprite.collide_mask) # 'True' removes collided enemies
+        hits =  pygame.sprite.spritecollide(nero, all_spikes, False, pygame.sprite.collide_mask)
+        if hits:
+            game_state = "game_over"
 
         for sprite in all_platforms:
             if nero.rect.colliderect(sprite.rect):
@@ -161,39 +220,35 @@ def main_game_loop():
                     nero.rect.bottom = sprite.rect.top
                     vel_y = 0
                     jumping = False
-                    # on_ground = True
-
-                # elif vel_y < 0 and nero.rect.top - vel_y >= sprite.rect.bottom:
-                #     # hit bottom
-                #     nero.rect.top = sprite.rect.bottom
-                #     vel_y = 0
-
-        # if 100 <= nero.rect.x <= 900-nero.image.get_width():
-        #     if keys[pygame.K_LEFT]:
-        #         self.rect.x -= self.speed
-        #         if self.rect.x < 0: self.rect.x = 0
-        #         if keys[pygame.K_x]:
-        #             self.rect.x -= self.speed*2
-        #             if self.rect.x < 0: self.rect.x = 0
-        #     if keys[pygame.K_RIGHT]:
-        #         self.rect.x += self.speed
-        #         if self.rect.x > WINDOW_WIDTH-self.image.get_width(): self.rect.x -= self.speed
-        #         if keys[pygame.K_x]:
-        #             self.rect.x += self.speed*2
-        #             if self.rect.x > WINDOW_WIDTH-self.image.get_width(): self.rect.x -= self.speed
+        
+        for sprite in itertools.chain(all_platforms, all_objects, all_spikes):
+            keys = pygame.key.get_pressed()
+            # if 0 <= self.rect.x <= WINDOW_WIDTH-self.image.get_width() and 0 <= self.rect.y <= 600:
+            if keys[pygame.K_LEFT]:
+                sprite.rect.x += 10
+                if keys[pygame.K_x]:
+                    sprite.rect.x += 20
+            if keys[pygame.K_RIGHT]:
+                sprite.rect.x -= 10
+                if keys[pygame.K_x]:
+                    sprite.rect.x -= 20
 
         all_objects.update()
         all_characters.update()
         all_platforms.update()
+        all_buttons.update()
 
         # Render elements of the game
         WINDOW.fill(BACKGROUND_COLOR) # Fill the background with a color
         
         # Drawing commands go here (e.g., drawing shapes, images)
-        all_objects.draw(WINDOW)
-        all_ground.draw(WINDOW)
-        all_platforms.draw(WINDOW)
-        all_characters.draw(WINDOW)
+        # draw_game()
+        if game_state == "menu":
+            draw_menu()
+        elif game_state == "game_over":
+            restart()
+        else:
+            draw_game()
 
 
         # Update the display
