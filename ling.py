@@ -118,18 +118,26 @@ plat1 = platform("platform",300, 30)
 plat2 = platform("platform",400, 30)
 plat3 = platform("platform", 300, 30)
 spike1 = platform("spikes", 300, 60)
+flag = thing('flag')
 
-#object positions
-nero.rect.center = (300, 600)
-orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
-thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
-plat1.rect.center = (600, 540)
-plat2.rect.center = (200, 400)
-plat3.rect.center = (1600, 400)
-spike1.rect.center = (1000, 600)
-    
+def posit_level1():
+    nero.rect.center = (300, 600)
+    orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
+    thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
+    plat1.rect.center = (600, 540)
+    plat2.rect.center = (200, 400)
+    plat3.rect.center = (1600, 400)
+    spike1.rect.center = (1000, 650)
+
+def draw_level1():
+    posit_level1()
+
+# Keep initial level positions ready for gameplay.
+posit_level1()
+
 all_characters.add(nero)
 all_objects.add(orb)
+all_objects.add(flag)
 all_ground.add(thefloor)
 all_platforms.add(plat1)
 all_platforms.add(plat2)
@@ -146,29 +154,19 @@ def draw_game():
 def draw_menu():
     all_buttons.draw(WINDOW)
 
-def restart():
-    global game_state
-    nero.rect.center = (300, 600)
-    orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
-    thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
-    plat1.rect.center = (600, 540)
-    plat2.rect.center = (200, 400)
-    plat3.rect.center = (1600, 400)
-    spike1.rect.center = (1000, 600)
-    game_state = "game"
-
 class button(pygame.sprite.Sprite):
     def __init__(self, name):
         super().__init__()
         self.name = name
         self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (100,30))
-        self.rect=self.image.get_rect()
+        self.rect = self.image.get_rect()
 
     def update(self, event=None):
         global game_state
-        if event and event.type == pygame.MOUSEBUTTONDOWN:
+        if event and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos):
                 game_state = "game"
+                posit_level1()
 
 play_button = button("play")  # Create ONCE
 play_button.rect.center = (500, 375)
@@ -183,8 +181,9 @@ def main_game_loop():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 looping = False
-            for button in all_buttons:
-                button.update(event)
+            elif game_state == "menu":
+                for button in all_buttons:
+                    button.update(event)
         
         # Game logic and processing goes here
         # This is where you would update character positions, check collisions, etc.
@@ -242,11 +241,13 @@ def main_game_loop():
         WINDOW.fill(BACKGROUND_COLOR) # Fill the background with a color
         
         # Drawing commands go here (e.g., drawing shapes, images)
-        # draw_game()
         if game_state == "menu":
             draw_menu()
+        elif game_state == "game":
+            draw_game()
         elif game_state == "game_over":
-            restart()
+            # For now, return to the menu when game ends
+            draw_menu()
         else:
             draw_game()
 
@@ -259,6 +260,7 @@ def main_game_loop():
 
     # Quit Pygame and exit the system when the loop ends
     pygame.quit()
-    sys.exit()
 
-main_game_loop()
+if __name__ == "__main__":
+    main_game_loop()
+    sys.exit()
