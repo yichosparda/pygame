@@ -69,12 +69,13 @@ class thing(pygame.sprite.Sprite):
     #     pass
 
 class platform(thing):
-    def __init__(self, name, width, height):
+    def __init__(self, name):
         super().__init__('platform')
         self.name = name
-        self.width = width
-        self.height = height
-        self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (self.width, self.height))
+        if name =='platform': self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (507, 37))
+        elif name =='platform2': self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (332, 36))
+        elif name =='platform3': self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (156, 37))
+        elif name =='spikes': self.image = pygame.transform.smoothscale((pygame.image.load(f'sprites/{self.name}.png')), (161, 32))
         self.rect = self.image.get_rect()
     
     # def update(self):
@@ -84,7 +85,7 @@ class platform(thing):
 class ground(thing):
     def __init__(self):
         super().__init__('ground')
-        self.image = pygame.transform.smoothscale((pygame.image.load('sprites/ground.png')), (1000,50))
+        self.image = pygame.transform.smoothscale((pygame.image.load('sprites/ground.png')), (1000,92))
         self.rect = self.image.get_rect()
     
     # def update(self):
@@ -112,32 +113,33 @@ all_spikes = pygame.sprite.Group()
 
 # create sprites
 nero = Player()
-orb = thing('gun')
+orb = thing('orb')
 thefloor = ground()
-plat1 = platform("platform",300, 30)
-plat2 = platform("platform",400, 30)
-plat3 = platform("platform", 300, 30)
-spike1 = platform("spikes", 300, 60)
-flag = thing('flag')
+plat1 = platform("platform3")
+plat2 = platform("platform2")
+plat3 = platform("platform")
+spike1 = platform("spikes")
+win = thing('win')
 
 def posit_level1():
     nero.rect.center = (300, 600)
     orb.rect.center = (random.randint(0, 950), random.randint(0, 700))
-    thefloor.rect.center = (WINDOW_WIDTH // 2, 700)
+    thefloor.rect.center = (WINDOW_WIDTH // 2, 705)
     plat1.rect.center = (600, 540)
     plat2.rect.center = (200, 400)
     plat3.rect.center = (1600, 400)
     spike1.rect.center = (1000, 650)
+    win.rect.center = (200, 600)
 
-def draw_level1():
-    posit_level1()
+# def draw_level1():
+#     posit_level1()
 
 # Keep initial level positions ready for gameplay.
 posit_level1()
 
 all_characters.add(nero)
 all_objects.add(orb)
-all_objects.add(flag)
+all_objects.add(win)
 all_ground.add(thefloor)
 all_platforms.add(plat1)
 all_platforms.add(plat2)
@@ -247,9 +249,11 @@ def main_game_loop():
             draw_game()
         elif game_state == "game_over":
             # For now, return to the menu when game ends
-            draw_menu()
-        else:
+            posit_level1()
             draw_game()
+            game_state="game"
+        # else:
+        #     draw_game()
 
 
         # Update the display
